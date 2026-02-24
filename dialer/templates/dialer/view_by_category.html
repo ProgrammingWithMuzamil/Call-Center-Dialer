@@ -1,0 +1,116 @@
+{% extends 'dialer/base.html' %}
+
+{% block title %}View Contacts - Call Center Dialer{% endblock %}
+{% block page_title %}View Contacts{% endblock %}
+
+{% block content %}
+<!-- Filter and Export -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" id="filterForm">
+                    <div class="row align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Date From</label>
+                            <input type="date" class="form-control" name="date_from" id="dateFrom" value="{{ date_from|default:'' }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date To</label>
+                            <input type="date" class="form-control" name="date_to" id="dateTo" value="{{ date_to|default:'' }}" required>
+                        </div>
+                                                 <div class="col-md-4">
+                             <label class="form-label">Categories</label>
+                             <select class="form-select" name="categories" id="categorySelect" multiple size="4">
+                                 <option value="all" {% if 'all' in selected_categories or not selected_categories %}selected{% endif %}>All Categories</option>
+                                 {% for category in categories %}
+                                 <option value="{{ category.id }}" {% if category.id|stringformat:"s" in selected_categories %}selected{% endif %}>
+                                     {{ category.name }}
+                                 </option>
+                                 {% endfor %}
+                             </select>
+                             <small class="form-text text-muted">Hold Ctrl/Cmd to select multiple categories</small>
+                         </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success w-100" id="exportBtn" disabled>
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+    const categorySelect = document.getElementById('categorySelect');
+    const exportBtn = document.getElementById('exportBtn');
+    const filterForm = document.getElementById('filterForm');
+    
+    function checkForm() {
+        const selectedOptions = Array.from(categorySelect.selectedOptions).map(option => option.value);
+        if (dateFrom.value && dateTo.value && selectedOptions.length > 0) {
+            exportBtn.disabled = false;
+        } else {
+            exportBtn.disabled = true;
+        }
+    }
+    
+    // Handle "All Categories" selection
+    categorySelect.addEventListener('change', function() {
+        const selectedOptions = Array.from(this.selectedOptions).map(option => option.value);
+        
+        // If "all" is selected, deselect other options
+        if (selectedOptions.includes('all')) {
+            Array.from(this.options).forEach(option => {
+                if (option.value !== 'all') {
+                    option.selected = false;
+                }
+            });
+        }
+        
+        // If specific categories are selected, deselect "all"
+        if (selectedOptions.some(val => val !== 'all')) {
+            this.querySelector('option[value="all"]').selected = false;
+        }
+        
+        checkForm();
+    });
+    
+    // Handle form submission to export URL
+    filterForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams();
+        
+        // Add date parameters
+        if (formData.get('date_from')) {
+            params.append('date_from', formData.get('date_from'));
+        }
+        if (formData.get('date_to')) {
+            params.append('date_to', formData.get('date_to'));
+        }
+        
+        // Add category parameters
+        const selectedCategories = formData.getAll('categories');
+        selectedCategories.forEach(category => {
+            params.append('categories', category);
+        });
+        
+        // Redirect to export URL
+        window.location.href = `{% url 'export_filtered_results' %}?${params.toString()}`;
+    });
+    
+    dateFrom.addEventListener('change', checkForm);
+    dateTo.addEventListener('change', checkForm);
+    
+    // Initial check
+    checkForm();
+});
+</script>
+{% endblock %}

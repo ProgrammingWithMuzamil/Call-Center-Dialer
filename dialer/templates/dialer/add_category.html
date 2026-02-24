@@ -1,0 +1,120 @@
+{% extends 'dialer/base.html' %}
+
+{% block title %}Add Category - Call Center Dialer{% endblock %}
+{% block page_title %}Add Category{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-plus"></i> Add New Category
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">
+                            <i class="fas fa-tag"></i> Category Name *
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.name.errors }}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            Examples: Sales, Good, Bad, Leads, Follow-up, etc.
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Category
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list"></i> Existing Categories
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if categories %}
+                    <div class="list-group">
+                        {% for category in categories %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-tag text-muted"></i>
+                                <strong>{{ category.name }}</strong>
+                                <br>
+                                <small class="text-muted">Created: {{ category.created_at|date:"M d, Y" }}</small>
+                            </div>
+                            <div>
+                                <form method="post" action="{% url 'delete_category' category.id %}" class="d-inline" 
+                                      onsubmit="return confirm('Are you sure you want to delete this category? This will also delete all associated contact entries.')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Category">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h6>No Categories Yet</h6>
+                        <p class="text-muted">Create your first category using the form on the left.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Instructions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Category Management
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-lightbulb"></i> Tips for Creating Categories:</h6>
+                        <ul class="mb-0">
+                            <li>Use descriptive names like "Hot Leads", "Cold Calls", "Follow-ups"</li>
+                            <li>Keep names short but meaningful</li>
+                            <li>Categories help organize your contact lists</li>
+                            <li>You can create categories for different campaigns or purposes</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Important Notes:</h6>
+                        <ul class="mb-0">
+                            <li>Category names must be unique</li>
+                            <li>Deleting a category will remove all associated contacts</li>
+                            <li>You need at least one category before uploading contacts</li>
+                            <li>Categories cannot be renamed, but you can delete and recreate them</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

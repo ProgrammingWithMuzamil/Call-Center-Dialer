@@ -1,0 +1,172 @@
+{% extends 'dialer/base.html' %}
+
+{% block title %}Upload Contacts - Call Center Dialer{% endblock %}
+{% block page_title %}Upload Contacts{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-upload"></i> Upload Contact Numbers
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if not form.fields.category.queryset %}
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>No categories available!</strong> You need to create at least one category before uploading contacts.
+                        <a href="{% url 'add_category' %}" class="alert-link">Click here to add a category</a>.
+                    </div>
+                {% else %}
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Category Selection -->
+                        <div class="mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag"></i> Category *
+                            </label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.category.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Date Selection -->
+                        <div class="mb-3">
+                            <label for="{{ form.upload_date.id_for_label }}" class="form-label">
+                                <i class="fas fa-calendar"></i> Upload Date *
+                            </label>
+                            {{ form.upload_date }}
+                            {% if form.upload_date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.upload_date.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Upload Method Selection -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-file-import"></i> Upload Method</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6 class="card-title mb-0">
+                                                <i class="fas fa-file-csv"></i> CSV File Upload
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            {{ form.csv_file }}
+                                            {% if form.csv_file.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.csv_file.errors }}
+                                                </div>
+                                            {% endif %}
+                                            <small class="form-text text-muted">
+                                                Upload a CSV file containing phone numbers
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6 class="card-title mb-0">
+                                                <i class="fas fa-edit"></i> Manual Entry
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            {{ form.manual_numbers }}
+                                            {% if form.manual_numbers.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.manual_numbers.errors }}
+                                                </div>
+                                            {% endif %}
+                                            <small class="form-text text-muted">
+                                                Enter phone numbers manually (one per line)
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Save Contacts
+                            </button>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Instructions -->
+<div class="row mt-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Instructions
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>Choose a category from the dropdown (create one first if none exist)</li>
+                    <li>Select the date for this upload</li>
+                    <li>Either upload a CSV file OR enter numbers manually - not both</li>
+                    <li>CSV files should contain phone numbers (can be in multiple columns)</li>
+                    <li>For manual entry, enter one phone number per line</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set today's date as default
+    const dateInput = document.querySelector('input[type="date"]');
+    if (dateInput && !dateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+    }
+    
+    // Clear the other input when one is selected
+    const csvFile = document.querySelector('input[type="file"]');
+    const manualText = document.querySelector('textarea');
+    
+    if (csvFile && manualText) {
+        csvFile.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                manualText.value = '';
+            }
+        });
+        
+        manualText.addEventListener('input', function() {
+            if (this.value.trim()) {
+                csvFile.value = '';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
