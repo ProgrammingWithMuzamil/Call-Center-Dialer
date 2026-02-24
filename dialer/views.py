@@ -1,13 +1,18 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model
 from django.http import HttpResponse, Http404
 from django.db.models import Q
 from .models import Category, ContactEntry
-from .forms import CategoryForm, UploadForm, SearchForm
+from .forms import CategoryForm, UploadForm, SearchForm, UserCreateForm, UserEditForm
 import csv
 import io
 
+User = get_user_model()
 
+
+@login_required
 def dashboard(request):
     """Main dashboard view"""
     categories = Category.objects.all()
@@ -22,6 +27,7 @@ def dashboard(request):
     return render(request, 'dialer/dashboard.html', context)
 
 
+@login_required
 def upload_contacts(request):
     """Upload contacts via CSV or manual entry"""
     if request.method == 'POST':
@@ -79,6 +85,7 @@ def upload_contacts(request):
     return render(request, 'dialer/upload.html', {'form': form})
 
 
+@login_required
 def add_category(request):
     """Add new category"""
     if request.method == 'POST':
@@ -97,6 +104,7 @@ def add_category(request):
     })
 
 
+@login_required
 def search_contacts(request):
     """Search for specific phone numbers across all files"""
     form = SearchForm(request.GET or None)
@@ -135,6 +143,7 @@ def search_contacts(request):
     })
 
 
+@login_required
 def view_by_category(request):
     """View contacts with date and category filtering"""
     categories = Category.objects.all()
@@ -172,6 +181,7 @@ def view_by_category(request):
     })
 
 
+@login_required
 def export_filtered_results(request):
     """Export filtered results as a single CSV"""
     # Get filter parameters
@@ -235,6 +245,7 @@ def export_filtered_results(request):
     return response
 
 
+@login_required
 def export_category(request, category_id):
     """Export all files from a category as a single CSV"""
     category = get_object_or_404(Category, id=category_id)
@@ -260,6 +271,7 @@ def export_category(request, category_id):
     return response
 
 
+@login_required
 def download_contact(request, contact_id):
     """Download contact entry as CSV file"""
     contact = get_object_or_404(ContactEntry, id=contact_id)
@@ -287,6 +299,7 @@ def download_contact(request, contact_id):
     return response
 
 
+@login_required
 def delete_category(request, category_id):
     """Delete a category"""
     category = get_object_or_404(Category, id=category_id)
@@ -297,6 +310,7 @@ def delete_category(request, category_id):
     return redirect('add_category')
 
 
+@login_required
 def delete_contact(request, contact_id):
     """Delete a contact entry"""
     contact = get_object_or_404(ContactEntry, id=contact_id)
@@ -305,3 +319,56 @@ def delete_contact(request, contact_id):
         contact.delete()
         messages.success(request, f'File "{filename}" deleted successfully!')
     return redirect('dashboard')
+
+
+# --- User management (all logged-in users) ---
+
+@login_required
+def user_list(request):
+    """List all users."""
+    users = User.objects.all().order_by('email')
+    return render(request, 'dialer/user_list.html', {'users': users})
+
+
+@login_required
+def user_add(request):
+    """Add a new user (email + password)."""
+    if request.method == 'POST':
+        form = UserCreateForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'User {form.cleaned_data["email"]} added successfully.')
+            return redirect('user_list')
+    else:
+        form = UserCreateForm()
+    return render(request, 'dialer/user_form.html', {'form': form, 'is_edit': False})
+
+
+@login_required
+def user_edit(request, user_id):
+    """Edit a user."""
+    user_obj = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        form = UserEditForm(request.POST, instance=user_obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'User {user_obj.email} updated successfully.')
+            return redirect('user_list')
+    else:
+        form = UserEditForm(instance=user_obj)
+    return render(request, 'dialer/user_form.html', {'form': form, 'user_obj': user_obj, 'is_edit': True})
+
+
+@login_required
+def user_delete(request, user_id):
+    """Delete a user. POST only; show confirmation in template."""
+    if request.method != 'POST':
+        return redirect('user_list')
+    user_obj = get_object_or_404(User, pk=user_id)
+    email = user_obj.email or user_obj.username
+    if user_obj.pk == request.user.pk:
+        messages.error(request, 'You cannot delete your own account.')
+        return redirect('user_list')
+    user_obj.delete()
+    messages.success(request, f'User {email} has been deleted.')
+    return redirect('user_list')

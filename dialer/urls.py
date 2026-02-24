@@ -12,4 +12,8 @@ urlpatterns = [
     path('export-filtered/', views.export_filtered_results, name='export_filtered_results'),
     path('delete-category/<int:category_id>/', views.delete_category, name='delete_category'),
     path('delete-contact/<int:contact_id>/', views.delete_contact, name='delete_contact'),
+    path('users/', views.user_list, name='user_list'),
+    path('users/add/', views.user_add, name='user_add'),
+    path('users/<int:user_id>/edit/', views.user_edit, name='user_edit'),
+    path('users/<int:user_id>/delete/', views.user_delete, name='user_delete'),
 ]

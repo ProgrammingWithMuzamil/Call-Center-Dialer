@@ -1,0 +1,83 @@
+{% extends 'dialer/base.html' %}
+
+{% block title %}{% if is_edit %}Edit User{% else %}Add User{% endif %} - Call Center Dialer{% endblock %}
+{% block page_title %}{% if is_edit %}Edit User{% else %}Add User{% endif %}{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'user_list' %}" class="btn btn-outline-secondary">
+    <i class="fas fa-arrow-left"></i> Back to Users
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user{% if is_edit %}-edit{% else %}-plus{% endif %}"></i>
+                    {% if is_edit %}Edit {{ user_obj.email }}{% else %}New user (email &amp; password){% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">Email *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_first_name" class="form-label">First name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_last_name" class="form-label">Last name</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+                    {% if not is_edit %}
+                    <div class="mb-3">
+                        <label for="id_password1" class="form-label">Password *</label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password1.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password2" class="form-label">Confirm password *</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="mb-3">
+                        <label for="id_password1" class="form-label">New password</label>
+                        {{ form.password1 }}
+                        <div class="form-text">Leave blank to keep current password.</div>
+                        {% if form.password1.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password1.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password2" class="form-label">Confirm new password</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> {% if is_edit %}Update user{% else %}Add user{% endif %}
+                    </button>
+                    <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
